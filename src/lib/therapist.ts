@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireRole } from '@/lib/auth.server'
+import { decryptPatientName } from '@/lib/pii.server'
 
 const disciplines = ['speech', 'ot', 'physio'] as const
 type Discipline = (typeof disciplines)[number]
@@ -73,8 +74,7 @@ export const listTherapistPatients = createServerFn({ method: 'GET' })
         const activeDisciplines = new Set(patient.plan.map(({ exercise }) => exercise.discipline))
         patients.push({
           id: statsRow.id,
-          // The demo seed stores synthetic names as plain text until #6.
-          displayName: patient.full_name_enc,
+          displayName: decryptPatientName(patient.full_name_enc, statsRow.display_initials),
           initials: statsRow.display_initials,
           age: statsRow.age,
           disciplines: disciplines.filter((discipline) => activeDisciplines.has(discipline)),

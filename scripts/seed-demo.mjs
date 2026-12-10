@@ -1,8 +1,10 @@
-// Run after applying the schema: node --env-file=.env scripts/seed-demo.mjs
-// Requires SUPABASE_SECRET_KEY, DATABASE_URL, DEMO_PASSWORD and the matching
-// VITE_SUPABASE_URL (or SUPABASE_URL). Use the same DEMO_PASSWORD when rerunning.
+// Node 22.18+: node --env-file=.env scripts/seed-demo.mjs (after migrations).
+// Requires SUPABASE_SECRET_KEY, DATABASE_URL, DEMO_PASSWORD, PII_ENCRYPTION_KEY
+// and the matching VITE_SUPABASE_URL (or SUPABASE_URL).
+import { createHash, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import pg from 'pg'
+import { encryptPii } from '../src/lib/pii.server.ts'
 
 const seedMarker = 'ovillo-demo-v1'
 const therapist = {
@@ -10,8 +12,7 @@ const therapist = {
   displayName: 'Lic. Laura Pérez',
 }
 
-// These invented names are temporary raw text in full_name_enc until name
-// encryption ships. No real names, document identifiers, or notes belong here.
+// All names and document identifiers in this script are synthetic.
 const patients = [
   { key: 1, slug: 'tomas', name: 'Tomás Gómez', initials: 'T.G.', age: 4 },
   { key: 2, slug: 'martina', name: 'Martina Díaz', initials: 'M.D.', age: 5 },
@@ -43,6 +44,12 @@ const assignments = [
 function fixtureId(collection, key) {
   const suffix = String(collection * 100 + key).padStart(12, '0')
   return `3218b092-0137-45da-9cf3-${suffix}`
+}
+
+function hashDemoDocument(key) {
+  const salt = randomBytes(16)
+  const digest = createHash('sha256').update(salt).update(`OVILLO-DEMO-DOCUMENT-${key}`).digest('hex')
+  return `sha256:${salt.toString('hex')}:${digest}`
 }
 
 function requiredEnv(name) {
@@ -95,22 +102,32 @@ async function ensureAccount(db, auth, password, { email, displayName, role }) {
 }
 
 async function seed(db, auth, password) {
+  // Check encryption before creating Auth accounts, which are outside this transaction.
+  const patientRecords = patients.map(({ name, ...patient }) => ({
+    ...patient,
+    encryptedName: encryptPii(name),
+    documentHash: hashDemoDocument(patient.key),
+  }))
+
   // Serialize seed runs, and use the same Buenos Aires day for every fixture.
   await db.query(`select pg_advisory_xact_lock(hashtextextended('ovillo:seed-demo-v1', 0))`)
   const { rows: [{ today }] } = await db.query('select public.app_today()::text as today')
   const therapistId = await ensureAccount(db, auth, password, { ...therapist, role: 'therapist' })
 
-  for (const patient of patients) {
+  for (const patient of patientRecords) {
     const patientId = fixtureId(1, patient.key)
     const familyId = await ensureAccount(db, auth, password, {
       email: `familia.${patient.slug}@ovillo.demo`,
-      displayName: `Familia de ${patient.name.split(' ')[0]}`,
+      displayName: `Familia ${patient.initials}`,
       role: 'family',
     })
     await db.query(
-      `insert into public.patients (id, family_id, therapist_id, full_name_enc, display_initials, age)
-       values ($1, $2, $3, $4, $5, $6) on conflict (id) do nothing`,
-      [patientId, familyId, therapistId, patient.name, patient.initials, patient.age],
+      `insert into public.patients (id, family_id, therapist_id, full_name_enc, display_initials, age, document_hash)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       on conflict (id) do update set document_hash = excluded.document_hash
+       where patients.document_hash is null
+         and patients.family_id = excluded.family_id and patients.therapist_id = excluded.therapist_id`,
+      [patientId, familyId, therapistId, patient.encryptedName, patient.initials, patient.age, patient.documentHash],
     )
     const existing = await db.query(
       'select 1 from public.patients where id = $1 and family_id = $2 and therapist_id = $3',

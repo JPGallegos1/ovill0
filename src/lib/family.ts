@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireRole } from './auth.server'
-import { decryptPii, encryptPii } from './pii.server'
+import { decryptPatientName, decryptPii, encryptPii } from './pii.server'
 
 export type FamilyAssignment = {
   id: string
@@ -36,7 +36,7 @@ export const getTodayForFamily = createServerFn({ method: 'GET' }).handler(async
   const [dayResult, patientResult] = await Promise.all([
     supabase.rpc('app_today'),
     supabase.from('patients')
-      .select('id, full_name_enc')
+      .select('id, full_name_enc, display_initials')
       .eq('family_id', profile.id)
       .maybeSingle(),
   ])
@@ -89,7 +89,7 @@ export const getTodayForFamily = createServerFn({ method: 'GET' }).handler(async
 
   return {
     today,
-    patient: { id: patient.id, name: patient.full_name_enc },
+    patient: { id: patient.id, name: decryptPatientName(patient.full_name_enc, patient.display_initials) },
     assignments,
     profileName: profile.display_name,
   }
