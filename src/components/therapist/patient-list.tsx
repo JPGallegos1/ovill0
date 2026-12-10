@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Check, TriangleAlert } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -119,7 +120,13 @@ function PatientIdentity({ patient }: { patient: TherapistPatient }) {
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="leading-snug font-semibold wrap-anywhere">{patient.displayName}</p>
+        <Link
+          to="/therapist/patients/$id"
+          params={{ id: patient.id }}
+          className="rounded-sm leading-snug font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {patient.displayName}
+        </Link>
         <p className="text-sm text-muted-foreground">{patient.age} {patient.age === 1 ? 'año' : 'años'}</p>
       </div>
     </div>
