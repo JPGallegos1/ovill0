@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as TherapistRouteImport } from './routes/therapist'
+import { Route as CompletionPhotosIdRouteImport } from './routes/completion-photos.$id'
 import { Route as TherapistPatientsIdRouteImport } from './routes/therapist_.patients.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const TherapistRoute = TherapistRouteImport.update({
   path: '/therapist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompletionPhotosIdRoute = CompletionPhotosIdRouteImport.update({
+  id: '/completion-photos/$id',
+  path: '/completion-photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TherapistPatientsIdRoute = TherapistPatientsIdRouteImport.update({
   id: '/therapist_/patients/$id',
   path: '/therapist/patients/$id',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/therapist': typeof TherapistRoute
+  '/completion-photos/$id': typeof CompletionPhotosIdRoute
   '/therapist/patients/$id': typeof TherapistPatientsIdRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/therapist': typeof TherapistRoute
+  '/completion-photos/$id': typeof CompletionPhotosIdRoute
   '/therapist/patients/$id': typeof TherapistPatientsIdRoute
 }
 export interface FileRoutesById {
@@ -61,20 +69,33 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/therapist': typeof TherapistRoute
+  '/completion-photos/$id': typeof CompletionPhotosIdRoute
   '/therapist_/patients/$id': typeof TherapistPatientsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/family' | '/login' | '/therapist' | '/therapist/patients/$id'
+    | '/'
+    | '/family'
+    | '/login'
+    | '/therapist'
+    | '/completion-photos/$id'
+    | '/therapist/patients/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/family' | '/login' | '/therapist' | '/therapist/patients/$id'
+  to:
+    | '/'
+    | '/family'
+    | '/login'
+    | '/therapist'
+    | '/completion-photos/$id'
+    | '/therapist/patients/$id'
   id:
     | '__root__'
     | '/'
     | '/family'
     | '/login'
     | '/therapist'
+    | '/completion-photos/$id'
     | '/therapist_/patients/$id'
   fileRoutesById: FileRoutesById
 }
@@ -83,6 +104,7 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   LoginRoute: typeof LoginRoute
   TherapistRoute: typeof TherapistRoute
+  CompletionPhotosIdRoute: typeof CompletionPhotosIdRoute
   TherapistPatientsIdRoute: typeof TherapistPatientsIdRoute
 }
 
@@ -116,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TherapistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/completion-photos/$id': {
+      id: '/completion-photos/$id'
+      path: '/completion-photos/$id'
+      fullPath: '/completion-photos/$id'
+      preLoaderRoute: typeof CompletionPhotosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/therapist_/patients/$id': {
       id: '/therapist_/patients/$id'
       path: '/therapist/patients/$id'
@@ -131,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   LoginRoute: LoginRoute,
   TherapistRoute: TherapistRoute,
+  CompletionPhotosIdRoute: CompletionPhotosIdRoute,
   TherapistPatientsIdRoute: TherapistPatientsIdRoute,
 }
 export const routeTree = rootRouteImport

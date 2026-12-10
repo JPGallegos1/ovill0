@@ -2,6 +2,8 @@ import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { Check } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { CompletionPhotoLink } from '@/components/completion-photo-link'
+import { CompletionPhotoInput, prepareCompletionPhoto } from '@/components/family/completion-photo-input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
@@ -65,6 +67,7 @@ export function FamilyAssignmentCard({ assignment }: { assignment: FamilyAssignm
                 {completion.note}
               </p>
             )}
+            {completion.photoUrl && <CompletionPhotoLink href={completion.photoUrl} />}
           </>
         ) : (
           <CompletionForm assignmentId={id} title={title} />
@@ -107,6 +110,7 @@ function CompletionForm({ assignmentId, title }: { assignmentId: string; title: 
   const saveCompletion = useServerFn(createCompletion)
   const noteId = useId()
   const [submission, setSubmission] = useState<Submission>({ status: 'idle' })
+  const [photo, setPhoto] = useState<File | null>(null)
   const submitted = useRef(false)
   const locked = submission.status === 'saving' || submission.status === 'saved'
   const noteLabel = 'Contanos cómo les fue (opcional)'
@@ -118,18 +122,30 @@ function CompletionForm({ assignmentId, title }: { assignmentId: string; title: 
     submitted.current = true
     setSubmission({ status: 'saving' })
 
-    const note = new FormData(event.currentTarget).get('note')?.toString().trim()
-    const fallbackMessage = 'No pudimos guardar el registro. Volvé a intentar.'
-    const result = await saveCompletion({ data: { assignmentId, note: note || undefined } })
-      .catch(() => ({ ok: false as const, message: fallbackMessage }))
+    const data = new FormData(event.currentTarget)
+    data.set('assignmentId', assignmentId)
 
-    if (!result?.ok) {
+    if (photo) {
+      try {
+        data.set('photo', await prepareCompletionPhoto(photo))
+      } catch {
+        submitted.current = false
+        setSubmission({ status: 'error', message: 'No pudimos preparar la foto. Probá con una foto más chica.' })
+        return
+      }
+    }
+
+    const fallbackMessage = 'No pudimos guardar el registro. Volvé a intentar.'
+    const result = await saveCompletion({ data })
+      .catch(() => ({ ok: false as const, message: fallbackMessage, alreadyCompleted: false }))
+
+    if (!result?.ok && !result?.alreadyCompleted) {
       submitted.current = false
       setSubmission({ status: 'error', message: result?.message || fallbackMessage })
       return
     }
 
-    setSubmission({ status: 'saved', message: 'El registro se guardó.' })
+    setSubmission({ status: 'saved', message: result.ok ? 'El registro se guardó.' : result.message })
     await router.invalidate({ sync: true }).catch(() => {
       setSubmission({
         status: 'saved',
@@ -139,7 +155,7 @@ function CompletionForm({ assignmentId, title }: { assignmentId: string; title: 
   }
 
   return (
-    <form aria-label={`Registrar: ${title}`} className="grid gap-3" onSubmit={handleSubmit}>
+    <form aria-label={`Registrar: ${title}`} className="grid gap-3" method="post" encType="multipart/form-data" onSubmit={handleSubmit}>
       <label htmlFor={noteId} className="sr-only">{noteLabel}</label>
       <Textarea
         id={noteId}
@@ -148,6 +164,14 @@ function CompletionForm({ assignmentId, title }: { assignmentId: string; title: 
         maxLength={1000}
         readOnly={locked}
         className="min-h-16 rounded-lg bg-card text-base md:text-base"
+      />
+      <CompletionPhotoInput
+        disabled={locked}
+        photo={photo}
+        onChange={(file, error) => {
+          setPhoto(file)
+          setSubmission(error ? { status: 'error', message: error } : { status: 'idle' })
+        }}
       />
       {submission.status === 'error' && (
         <p role="alert" className="text-sm text-risk">{submission.message}</p>
