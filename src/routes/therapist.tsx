@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { adherenceColors, TherapistPatientList } from '@/components/therapist/patient-list'
+import { useTherapistRealtime } from '@/components/therapist/use-therapist-realtime'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { listTherapistPatients } from '@/lib/therapist'
@@ -16,14 +17,15 @@ export const Route = createFileRoute('/therapist')({
 })
 
 function TherapistPage() {
-  const { patients, profileName, today } = Route.useLoaderData()
+  const data = Route.useLoaderData()
+  const { patients, today, isLive } = useTherapistRealtime(data)
   const average = patients.length
     ? Math.round(patients.reduce((total, patient) => total + patient.adherencePct, 0) / patients.length)
     : null
   const atRiskCount = patients.filter((patient) => patient.atRisk).length
 
   return (
-    <TherapistLayout profileName={profileName}>
+    <TherapistLayout profileName={data.profileName} isLive={isLive}>
       <section aria-label="Resumen de adherencia" className="grid gap-3 sm:grid-cols-2 sm:gap-5">
         <Card className="min-h-20 flex-row items-center gap-4 p-4 shadow-none lg:min-h-[98px] lg:gap-5">
           <span className={cn('text-4xl leading-none font-bold tabular-nums lg:text-6xl',
@@ -50,11 +52,27 @@ function TherapistPage() {
   )
 }
 
-function TherapistLayout({ children, profileName }: { children: ReactNode; profileName?: string }) {
+function TherapistLayout({ children, profileName, isLive }: {
+  children: ReactNode
+  profileName?: string
+  isLive?: boolean
+}) {
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
       <header className="flex h-16 items-center justify-between lg:h-20">
         <span className="text-2xl font-bold tracking-tight text-primary lg:text-3xl">Ovillo</span>
+        {isLive !== undefined && (
+          <span
+            role="status"
+            className={cn(
+              'inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold',
+              isLive ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {isLive && <span aria-hidden="true" className="size-2.5 rounded-full bg-success" />}
+            {isLive ? 'En vivo' : 'Sin conexión en vivo'}
+          </span>
+        )}
       </header>
       <main className="space-y-5 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))]">
         <div className="space-y-1 pb-1">
