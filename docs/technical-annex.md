@@ -1,7 +1,7 @@
 # Ovillo · Anexo técnico (SQL, RLS, rutas, seed) (hackathon Supabase, 10/12/2026)
 
 > "La terapia no termina en el consultorio. Con Ovillo, sigue en casa."
-> Repo: https://github.com/JPGallegos1/ovillo
+> Repo: https://github.com/JPGallegos1/ovill0
 
 ## 0. Contexto y objetivo
 Ovillo es una plataforma para que la terapia infantil (chicos con CUD, primera y segunda infancia) siga en casa: la terapeuta asigna ejercicios, la familia los hace y los marca desde el celular, y el panel de la terapeuta se actualiza en vivo y avisa cuando un chico deja de hacerlos ("at risk").
