@@ -20,12 +20,13 @@ insert into public.profiles (id, display_name, role) values
   ('00000000-0000-4000-8000-000000000004', 'Therapist B', 'therapist'),
   ('00000000-0000-4000-8000-000000000005', 'Family B', 'family');
 
+-- Opaque fixtures use the ciphertext shape; this test never decrypts names.
 insert into public.patients (id, full_name_enc, display_initials, age, therapist_id, family_id) values
-  ('00000000-0000-4000-8000-000000000011', 'Synthetic Tomás', 'T.', 4,
+  ('00000000-0000-4000-8000-000000000011', 'v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA:AA', 'T.', 4,
    '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'),
-  ('00000000-0000-4000-8000-000000000012', 'Synthetic Martina', 'M.', 5,
+  ('00000000-0000-4000-8000-000000000012', 'v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA:AA', 'M.', 5,
    '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003'),
-  ('00000000-0000-4000-8000-000000000013', 'Synthetic Patient B', 'P.', 6,
+  ('00000000-0000-4000-8000-000000000013', 'v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA:AA', 'P.', 6,
    '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000005');
 
 insert into public.exercises (id, title, discipline)

@@ -15,13 +15,34 @@ export function encryptPii(value: string) {
   return ['v1', ...[iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString('base64url'))].join(':')
 }
 
+function decodePart(value: string) {
+  const bytes = Buffer.from(value, 'base64url')
+  if (bytes.toString('base64url') !== value) throw new Error('Invalid encrypted value.')
+  return bytes
+}
+
 export function decryptPii(value: string) {
-  const [version, iv, tag, ciphertext, extra] = value.split(':')
-  if (version !== 'v1' || !iv || !tag || ciphertext === undefined || extra !== undefined) {
+  const [version, encodedIv, encodedTag, ciphertext, extra] = value.split(':')
+  if (version !== 'v1' || !encodedIv || !encodedTag || ciphertext === undefined || extra !== undefined) {
     throw new Error('Invalid encrypted value.')
   }
 
-  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), Buffer.from(iv, 'base64url'))
-  decipher.setAuthTag(Buffer.from(tag, 'base64url'))
-  return Buffer.concat([decipher.update(Buffer.from(ciphertext, 'base64url')), decipher.final()]).toString('utf8')
+  const iv = decodePart(encodedIv)
+  const tag = decodePart(encodedTag)
+  if (iv.length !== 12 || tag.length !== 16) {
+    throw new Error('Invalid encrypted value.')
+  }
+
+  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), iv, { authTagLength: 16 })
+  decipher.setAuthTag(tag)
+  return Buffer.concat([decipher.update(decodePart(ciphertext)), decipher.final()]).toString('utf8')
+}
+
+export function decryptPatientName(value: string, initials: string): string {
+  try {
+    const name = decryptPii(value)
+    return name.trim() ? name : initials
+  } catch {
+    return initials
+  }
 }

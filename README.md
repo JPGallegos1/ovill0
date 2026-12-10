@@ -25,4 +25,6 @@ En un proyecto Supabase nuevo, aplicá en orden los archivos de `supabase/migrat
 node --env-file=.env scripts/seed-demo.mjs
 ```
 
+Si ya cargaste una demo con la migración inicial, corré `node --env-file=.env scripts/encrypt-patient-names.mjs` antes de aplicar `20261210000002_secure_patient_pii.sql`. Usá la misma clave con la que se guardaron las notas.
+
 En `/login` podés usar `familia.tomas@ovillo.demo`, `familia.martina@ovillo.demo` o `terapeuta@ovillo.demo` con el valor local de `DEMO_PASSWORD`. Los datos son sintéticos y los ejercicios usan un video provisorio que se reproduce desde la app.
