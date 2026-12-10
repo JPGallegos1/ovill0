@@ -1,7 +1,24 @@
+# Dependencies
+node_modules
+
+# Env (keep .env.example)
 .env
 .env.*
 !.env.example
-node_modules
+
+# Build / framework
 dist
+dist-ssr
 .output
 .vercel
+.nitro
+.tanstack
+.vinxi
+.wrangler
+__unconfig*
+
+# Misc
+.DS_Store
+*.local
+todos.json
+.gitignore.scaffold

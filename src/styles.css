@@ -1,0 +1,175 @@
+/*
+ * Ovillo · tema shadcn/ui «Lago» (hackathon Supabase 10/12/2026). Solo tema claro.
+ * Pegar tal cual en app/globals.css (Next.js 15/16 + Tailwind v4 + shadcn). Todo en oklch con el hex al lado.
+ * Base idéntica a Rodamos «Lago»; extras: done/pending/risk (estado), fono/to/kine (especialidad), adh-* (adherencia).
+ * Reglas: el ñire (risk/nire/destructive) NUNCA es relleno de pill: solo texto o borde + ícono, sobre su -soft.
+ *         El lenga #F0B840 no va como texto: usar warning/to #915B18. Siempre etiqueta de texto además del color.
+ * Geist (sans) y Geist Mono vía @fontsource-variable (npm i @fontsource-variable/geist @fontsource-variable/geist-mono).
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand: var(--brand);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-nire: var(--nire);
+  --color-nire-soft: var(--nire-soft);
+  --color-done: var(--done);
+  --color-done-soft: var(--done-soft);
+  --color-pending: var(--pending);
+  --color-pending-soft: var(--pending-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-fono: var(--fono);
+  --color-fono-soft: var(--fono-soft);
+  --color-fono-solid: var(--fono-solid);
+  --color-to: var(--to);
+  --color-to-soft: var(--to-soft);
+  --color-to-solid: var(--to-solid);
+  --color-kine: var(--kine);
+  --color-kine-soft: var(--kine-soft);
+  --color-kine-solid: var(--kine-solid);
+  --color-adh-high: var(--adh-high);
+  --color-adh-mid: var(--adh-mid);
+  --color-adh-low: var(--adh-low);
+  --color-adh-high-soft: var(--adh-high-soft);
+  --color-adh-mid-soft: var(--adh-mid-soft);
+  --color-adh-low-soft: var(--adh-low-soft);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;  /* 10px: sm 6 · md 8 · lg 10 · xl 14 · 4xl 26 (pills) */
+  /* Superficies y texto */
+  --background: oklch(0.9629 0.0117 239.91);  /* #ECF4FA */
+  --foreground: oklch(0.2162 0.0177 237.84);  /* #121B21 */
+  --card: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --card-foreground: oklch(0.2162 0.0177 237.84);  /* #121B21 */
+  --popover: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --popover-foreground: oklch(0.2162 0.0177 237.84);  /* #121B21 */
+  /* Acción e interfaz */
+  --primary: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  --primary-foreground: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --secondary: oklch(0.9507 0.0145 244.72);  /* #E7F0F8 */
+  --secondary-foreground: oklch(0.3954 0.0557 242.40);  /* #2A4A62 */
+  --muted: oklch(0.9353 0.0135 240.96);  /* #E2EBF2 */
+  --muted-foreground: oklch(0.4951 0.0298 244.85);  /* #546472 */
+  --accent: oklch(0.9507 0.0145 244.72);  /* #E7F0F8 */
+  --accent-foreground: oklch(0.3954 0.0557 242.40);  /* #2A4A62 */
+  --destructive: oklch(0.4528 0.1156 37.25);  /* #8A3A22 */
+  --destructive-foreground: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --border: oklch(0.8958 0.0137 240.97);  /* #D5DEE5 */
+  --input: oklch(0.6079 0.0261 240.36);  /* #758591 */
+  --ring: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  /* Gráficos */
+  --chart-1: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  --chart-2: oklch(0.5545 0.0625 146.15);  /* #5B7D5D */
+  --chart-3: oklch(0.6589 0.1349 71.81);  /* #C48218 */
+  --chart-4: oklch(0.5593 0.1373 40.35);  /* #B5532E */
+  --chart-5: oklch(0.6508 0.0718 242.56);  /* #6895B8 */
+  /* Sidebar (panel terapeuta) */
+  --sidebar: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --sidebar-foreground: oklch(0.2162 0.0177 237.84);  /* #121B21 */
+  --sidebar-primary: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  --sidebar-primary-foreground: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --sidebar-accent: oklch(0.9507 0.0145 244.72);  /* #E7F0F8 */
+  --sidebar-accent-foreground: oklch(0.3954 0.0557 242.40);  /* #2A4A62 */
+  --sidebar-border: oklch(0.8958 0.0137 240.97);  /* #D5DEE5 */
+  --sidebar-ring: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  /* Roles Rodamos reutilizados */
+  --brand: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  --primary-hover: oklch(0.3954 0.0557 242.40);  /* #2A4A62 */
+  --success: oklch(0.4748 0.0569 146.27);  /* #476549 */
+  --success-soft: oklch(0.9502 0.0126 149.25);  /* #E9F1EA */
+  --success-foreground: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --warning: oklch(0.5200 0.1051 66.29);  /* #915B18 */
+  --warning-soft: oklch(0.9746 0.0292 87.54);  /* #FFF6E1 */
+  --warning-foreground: oklch(1.0000 0.0000 0.00);  /* #FFFFFF */
+  --highlight: oklch(0.8135 0.1458 82.56);  /* #F0B840 */
+  --highlight-foreground: oklch(0.2390 0.0402 59.17);  /* #2D1A0A */
+  --nire: oklch(0.4528 0.1156 37.25);  /* #8A3A22 */
+  --nire-soft: oklch(0.9653 0.0182 43.23);  /* #FFF0EA */
+  /* Estados de ejercicio: hecho (coihue) · pendiente (neutro) · en riesgo (ñire: SOLO texto/borde + ícono, nunca relleno de pill) */
+  --done: oklch(0.4748 0.0569 146.27);  /* #476549 */
+  --done-soft: oklch(0.9502 0.0126 149.25);  /* #E9F1EA */
+  --pending: oklch(0.4951 0.0298 244.85);  /* #546472 */
+  --pending-soft: oklch(0.9353 0.0135 240.96);  /* #E2EBF2 */
+  --risk: oklch(0.4528 0.1156 37.25);  /* #8A3A22 */
+  --risk-soft: oklch(0.9653 0.0182 43.23);  /* #FFF0EA */
+  /* Especialidad: nombre base = texto/ícono 700 sobre -soft · -solid = punto, barra, borde (>=3:1) */
+  --fono: oklch(0.3954 0.0557 242.40);  /* #2A4A62 */
+  --fono-soft: oklch(0.9507 0.0145 244.72);  /* #E7F0F8 */
+  --fono-solid: oklch(0.4762 0.0665 242.36);  /* #39617F */
+  --to: oklch(0.5200 0.1051 66.29);  /* #915B18 */
+  --to-soft: oklch(0.9746 0.0292 87.54);  /* #FFF6E1 */
+  --to-solid: oklch(0.6589 0.1349 71.81);  /* #C48218 */
+  --kine: oklch(0.4083 0.0547 146.22);  /* #365238 */
+  --kine-soft: oklch(0.9502 0.0126 149.25);  /* #E9F1EA */
+  --kine-solid: oklch(0.4748 0.0569 146.27);  /* #476549 */
+  /* Adherencia 7 días: >=80 alta · 50-79 media · <50 baja */
+  --adh-high: oklch(0.4748 0.0569 146.27);  /* #476549 */
+  --adh-high-soft: oklch(0.9502 0.0126 149.25);  /* #E9F1EA */
+  --adh-mid: oklch(0.5200 0.1051 66.29);  /* #915B18 */
+  --adh-mid-soft: oklch(0.9746 0.0292 87.54);  /* #FFF6E1 */
+  --adh-low: oklch(0.4528 0.1156 37.25);  /* #8A3A22 */
+  --adh-low-soft: oklch(0.9653 0.0182 43.23);  /* #FFF0EA */
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground antialiased; font-feature-settings: "tnum"; }
+  html { @apply font-sans; }
+  .font-mono, code, kbd { font-feature-settings: "zero"; }
+}
