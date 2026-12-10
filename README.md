@@ -17,4 +17,12 @@ pnpm build
 pnpm preview
 ```
 
-Copiá `.env.example` a `.env` y completá las claves de Supabase cuando haga falta (no se comitean).
+La landing funciona sin Supabase. Para usar la demo, copiá `.env.example` a `.env` y completá las variables con las del proyecto de prueba. Generá `PII_ENCRYPTION_KEY` con `openssl rand -base64 32` y elegí `DEMO_PASSWORD`. Estas variables quedan en `.env`, que está excluido de Git.
+
+En un proyecto Supabase nuevo, aplicá en orden los archivos de `supabase/migrations/` y después cargá el seed:
+
+```bash
+node --env-file=.env scripts/seed-demo.mjs
+```
+
+En `/login` podés usar `familia.tomas@ovillo.demo`, `familia.martina@ovillo.demo` o `terapeuta@ovillo.demo` con el valor local de `DEMO_PASSWORD`. Los datos son sintéticos y los ejercicios usan un video provisorio que se reproduce desde la app.
