@@ -16,6 +16,7 @@ type CompletionRow = {
   id: string
   completed_on: string
   note_enc: string | null
+  photo_path: string | null
   assignment: { exercise: { title: string } }
 }
 type AssignmentInput = { patientId: string; exerciseId: string; frequency: AssignmentFrequency }
@@ -94,7 +95,7 @@ export const getPatient = createServerFn({ method: 'GET' })
         .order('id')
         .overrideTypes<AssignmentRow[], { merge: false }>(),
       supabase.from('completions')
-        .select('id, completed_on, note_enc, assignment:assignments!inner(exercise:exercises!inner(title))')
+        .select('id, completed_on, note_enc, photo_path, assignment:assignments!inner(exercise:exercises!inner(title))')
         .eq('patient_id', id)
         .lte('completed_on', today)
         .order('completed_on', { ascending: false })
@@ -125,6 +126,7 @@ export const getPatient = createServerFn({ method: 'GET' })
         id: row.id,
         completedOn: row.completed_on,
         title: row.assignment.exercise.title,
+        photoUrl: row.photo_path ? `/completion-photos/${row.id}` : null,
         ...readNote(row.note_enc),
       })),
       exercises,

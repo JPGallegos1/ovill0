@@ -2,6 +2,7 @@ import { isNotFound, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { CompletionPhotoLink } from '@/components/completion-photo-link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -103,7 +104,7 @@ export function PatientCompletionHistory({ completions }: { completions: Patient
           <p className="px-4 pb-5 text-muted-foreground lg:px-6">Todavía no hay registros de la familia.</p>
         ) : (
           <ul role="list" className="divide-y border-t">
-            {completions.map(({ id, completedOn, title, note, noteUnavailable }) => (
+            {completions.map(({ id, completedOn, title, note, noteUnavailable, photoUrl }) => (
               <li key={id} className="space-y-1 px-4 py-3 lg:px-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                   <p className="font-semibold wrap-anywhere">{title}</p>
@@ -113,6 +114,7 @@ export function PatientCompletionHistory({ completions }: { completions: Patient
                 </div>
                 {note !== null && <p className="max-w-[70ch] wrap-anywhere whitespace-pre-wrap">{note}</p>}
                 {noteUnavailable && <p className="text-muted-foreground">No pudimos leer la nota de este registro.</p>}
+                {photoUrl && <CompletionPhotoLink href={photoUrl} />}
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireRole } from './auth.server'
+import { removeUnattachedPhoto, uploadCompletionPhoto } from './completion-photos.server'
 import { decryptPatientName, decryptPii, encryptPii } from './pii.server'
 
 export type FamilyAssignment = {
@@ -10,7 +11,7 @@ export type FamilyAssignment = {
   videoUrl: string | null
   description: string | null
   frequency: 'daily' | '3x_week'
-  completion: { createdAt: string; note: string | null } | null
+  completion: { createdAt: string; note: string | null; photoUrl: string | null } | null
 }
 
 type AssignmentRow = {
@@ -60,7 +61,7 @@ export const getTodayForFamily = createServerFn({ method: 'GET' }).handler(async
       .order('id')
       .overrideTypes<AssignmentRow[], { merge: false }>(),
     supabase.from('completions')
-      .select('assignment_id, completed_on, created_at, note_enc')
+      .select('id, assignment_id, completed_on, created_at, note_enc, photo_path')
       .eq('patient_id', patient.id)
       .gte('completed_on', mondayOf(today))
       .lte('completed_on', today),
@@ -83,6 +84,7 @@ export const getTodayForFamily = createServerFn({ method: 'GET' }).handler(async
       completion: completedToday ? {
         createdAt: completedToday.created_at,
         note: completedToday.note_enc ? decryptPii(completedToday.note_enc) : null,
+        photoUrl: completedToday.photo_path ? `/completion-photos/${completedToday.id}` : null,
       } : null,
     })
   }
@@ -95,18 +97,24 @@ export const getTodayForFamily = createServerFn({ method: 'GET' }).handler(async
   }
 })
 
-type CompletionInput = { assignmentId: string; note?: string }
-type CompletionResult = { ok: true } | { ok: false; message: string }
+type CompletionResult = { ok: true } | { ok: false; message: string; alreadyCompleted?: boolean }
 
-function validateCompletion(input: CompletionInput): CompletionInput {
+function validateCompletion(input: FormData) {
   const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i
-  if (typeof input?.assignmentId !== 'string' || !uuid.test(input.assignmentId)) {
+  const assignmentId = input instanceof FormData ? input.get('assignmentId') : null
+  const note = (input instanceof FormData ? input.get('note') : null) ?? undefined
+  const photo = input instanceof FormData ? input.get('photo') : null
+
+  if (typeof assignmentId !== 'string' || !uuid.test(assignmentId)) {
     throw new Error('El ejercicio no es válido.')
   }
-  if (input.note !== undefined && (typeof input.note !== 'string' || input.note.length > 1000)) {
+  if (note !== undefined && (typeof note !== 'string' || note.length > 1000)) {
     throw new Error('La nota puede tener hasta 1000 caracteres.')
   }
-  return { assignmentId: input.assignmentId, note: input.note?.trim() }
+  if (photo !== null && !(photo instanceof File)) {
+    throw new Error('Elegí una foto válida.')
+  }
+  return { assignmentId, note: note?.trim(), photo }
 }
 
 export const createCompletion = createServerFn({ method: 'POST' })
@@ -130,14 +138,30 @@ export const createCompletion = createServerFn({ method: 'POST' })
       }
     }
 
-    const { error } = await supabase.from('completions').insert({
+    let photoPath: string | undefined
+    if (data.photo) {
+      try {
+        photoPath = await uploadCompletionPhoto(assignment.data.patient_id, data.photo)
+      } catch {
+        return { ok: false, message: 'No pudimos adjuntar la foto. Elegí una foto JPG, PNG o WebP de hasta 3 MB y volvé a intentar.' }
+      }
+    }
+
+    const { error, status } = await supabase.from('completions').insert({
       assignment_id: data.assignmentId,
       patient_id: assignment.data.patient_id,
       note_enc: note,
+      ...(photoPath ? { photo_path: photoPath } : {}),
     })
 
     if (!error) return { ok: true }
-    if (error.code === '23505') return { ok: false, message: 'Ese ejercicio ya está registrado hoy.' }
+    // A transport/5xx failure may hide a successful insert. Never delete photos in that case.
+    if (photoPath && status >= 400 && status < 500) {
+      await removeUnattachedPhoto(photoPath).catch(() => {})
+    }
+    if (error.code === '23505') {
+      return { ok: false, alreadyCompleted: true, message: 'Ese ejercicio ya está registrado hoy.' }
+    }
     if (error.code === '23514') return { ok: false, message: 'Ese ejercicio ya no está pendiente.' }
     return { ok: false, message: 'No pudimos registrar el ejercicio. Probá de nuevo.' }
   })
